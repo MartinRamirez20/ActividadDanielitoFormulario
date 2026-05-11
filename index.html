@@ -1,0 +1,124 @@
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .wrap { font-family: 'DM Sans', sans-serif; min-height: 520px; background: #0a0a0a; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 3rem 1.5rem; position: relative; overflow: hidden; }
+  .wrap::before { content: ''; position: absolute; top: -120px; left: -120px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(212,83,126,0.18) 0%, transparent 70%); pointer-events: none; }
+  .wrap::after { content: ''; position: absolute; bottom: -80px; right: -80px; width: 320px; height: 320px; background: radial-gradient(circle, rgba(29,158,117,0.14) 0%, transparent 70%); pointer-events: none; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(212,83,126,0.12); border: 0.5px solid rgba(212,83,126,0.35); color: #ED93B1; font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 14px; border-radius: 100px; margin-bottom: 1.5rem; }
+  .title { font-family: 'DM Serif Display', serif; font-size: 38px; color: #f5f5f0; text-align: center; line-height: 1.15; margin-bottom: 0.6rem; max-width: 480px; }
+  .title em { font-style: italic; color: #ED93B1; }
+  .subtitle { font-size: 15px; color: rgba(245,245,240,0.45); text-align: center; max-width: 380px; line-height: 1.6; margin-bottom: 2.2rem; }
+  .form-row { display: flex; gap: 0; width: 100%; max-width: 440px; border: 0.5px solid rgba(245,245,240,0.14); border-radius: 12px; overflow: hidden; background: rgba(245,245,240,0.04); transition: border-color 0.2s; }
+  .form-row:focus-within { border-color: rgba(212,83,126,0.55); background: rgba(245,245,240,0.06); }
+  .email-input { flex: 1; background: transparent; border: none; outline: none; padding: 14px 18px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: #f5f5f0; min-width: 0; }
+  .email-input::placeholder { color: rgba(245,245,240,0.3); }
+  .submit-btn { background: #D4537E; border: none; padding: 14px 22px; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; color: #fff; cursor: pointer; white-space: nowrap; transition: background 0.15s, transform 0.1s; display: flex; align-items: center; gap: 6px; }
+  .submit-btn:hover { background: #c2426d; }
+  .submit-btn:active { transform: scale(0.98); }
+  .submit-btn:disabled { background: #666; cursor: not-allowed; }
+  .trust { display: flex; align-items: center; gap: 16px; margin-top: 1.4rem; font-size: 12px; color: rgba(245,245,240,0.28); }
+  .trust span { display: flex; align-items: center; gap: 4px; }
+  .success-state { display: none; flex-direction: column; align-items: center; text-align: center; animation: fadeIn 0.4s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .success-icon { width: 56px; height: 56px; border-radius: 50%; background: rgba(29,158,117,0.15); border: 0.5px solid rgba(29,158,117,0.3); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: 1rem; }
+  .success-title { font-family: 'DM Serif Display', serif; font-size: 22px; color: #f5f5f0; margin-bottom: 0.4rem; }
+  .success-sub { font-size: 14px; color: rgba(245,245,240,0.4); }
+  .divider { width: 100%; max-width: 440px; border: none; border-top: 0.5px solid rgba(245,245,240,0.07); margin: 2.5rem 0 1.5rem; }
+  .preview-label { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(245,245,240,0.25); margin-bottom: 1rem; }
+  .email-preview-wrap { width: 100%; max-width: 520px; border: 0.5px solid rgba(245,245,240,0.1); border-radius: 12px; overflow: hidden; }
+  .ep-chrome { background: rgba(245,245,240,0.05); border-bottom: 0.5px solid rgba(245,245,240,0.08); padding: 10px 16px; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d-r { background: rgba(224,75,74,0.5); }
+  .d-y { background: rgba(186,117,23,0.4); }
+  .d-g { background: rgba(99,153,34,0.5); }
+  .email-body-outer { max-height: 420px; overflow-y: auto; }
+  .email-body-outer::-webkit-scrollbar { width: 4px; }
+  .email-body-outer::-webkit-scrollbar-track { background: transparent; }
+  .email-body-outer::-webkit-scrollbar-thumb { background: rgba(245,245,240,0.1); border-radius: 4px; }
+  iframe#email-preview { width: 100%; border: none; display: block; min-height: 600px; }
+</style>
+
+<div class="wrap">
+  <div class="badge">Newsletter</div>
+  <h1 class="title">El correo que sí <em>vale</em> la pena abrir</h1>
+  <p class="subtitle">Estrategias de email marketing que convierten. Sin algoritmos, sin ruido.</p>
+
+  <div id="form-block">
+    <div class="form-row">
+      <input type="email" class="email-input" id="user_email" placeholder="tu@email.com" required />
+      <button class="submit-btn" id="submit-btn" onclick="handleSubscribe()">
+        Suscribirme 
+      </button>
+    </div>
+    <div class="trust">
+      <span>Sin spam</span>
+      <span>Datos seguros</span>
+    </div>
+  </div>
+
+  <div class="success-state" id="success-state">
+    <div class="success-icon">✓</div>
+    <div class="success-title">¡Ya estás dentro!</div>
+    <div class="success-sub">Revisa tu bandeja de entrada pronto.</div>
+  </div>
+
+  <hr class="divider">
+  <p class="preview-label">Vista previa del correo</p>
+  <div class="email-preview-wrap">
+    <div class="email-body-outer">
+      <iframe id="email-preview" scrolling="no"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ✅ CONFIGURACIÓN EMAILJS
+  (function() {
+    emailjs.init("9AzQirqP5H4pnbLSq"); // Reemplaza con tu Public Key de EmailJS
+  })();
+
+  const SERVICE_ID = 'service_ghg448r';
+  const TEMPLATE_ID = 'template_38lzrjn';
+
+  async function handleSubscribe() {
+    const emailVal = document.getElementById('user_email').value.trim();
+    const btn = document.getElementById('submit-btn');
+
+    if (!emailVal || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
+      alert("Por favor ingresa un email válido");
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = 'Enviando...';
+
+    try {
+      // Enviamos el email a través de EmailJS
+      await emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+        user_email: emailVal,
+      });
+      
+      showSuccess();
+    } catch (error) {
+      console.error("Error:", error);
+      btn.disabled = false;
+      btn.innerText = 'Reintentar';
+    }
+  }
+
+  function showSuccess() {
+    document.getElementById('form-block').style.display = 'none';
+    document.getElementById('success-state').style.display = 'flex';
+  }
+
+  // Carga la preview igual que antes
+  const emailHtml = `... (tu HTML con CSS inline aquí) ...`; 
+  function loadEmailPreview() {
+    const iframe = document.getElementById('email-preview');
+    const doc = iframe.contentDocument;
+    doc.open(); doc.write(emailHtml); doc.close();
+  }
+  loadEmailPreview();
+</script>
